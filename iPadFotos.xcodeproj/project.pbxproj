@@ -1,0 +1,173 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 54;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		23486468D5AC3FC42C42728C /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 6CC19FEA9B670EB817FE3F75 /* main.m */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		6CC19FEA9B670EB817FE3F75 /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
+		E7A822A262E36B62B927A5E9 /* iPadFotos.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = iPadFotos.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		46EF91BA111A5B13DE91FAD8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				E7A822A262E36B62B927A5E9 /* iPadFotos.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		53494243952FBD475F5312C0 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				6CC19FEA9B670EB817FE3F75 /* main.m */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		E57EC8F424411AD8EAED1043 = {
+			isa = PBXGroup;
+			children = (
+				53494243952FBD475F5312C0 /* Sources */,
+				46EF91BA111A5B13DE91FAD8 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A54D44B7D5547126099E08DC /* iPadFotos */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0E8F725D16DDDC260501C33D /* Build configuration list for PBXNativeTarget "iPadFotos" */;
+			buildPhases = (
+				426385B11FCF45E31C02A4D7 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = iPadFotos;
+			productName = iPadFotos;
+			productReference = E7A822A262E36B62B927A5E9 /* iPadFotos.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		2CEDCEF811337937E49E3408 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					A54D44B7D5547126099E08DC = {
+						DevelopmentTeam = L26AP5ZHTH;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 71C545EB13C290660BD966BF /* Build configuration list for PBXProject "iPadFotos" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = E57EC8F424411AD8EAED1043;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A54D44B7D5547126099E08DC /* iPadFotos */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		426385B11FCF45E31C02A4D7 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				23486468D5AC3FC42C42728C /* main.m in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		131CB525D574A986503F2AB8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				SDKROOT = iphoneos;
+			};
+			name = Release;
+		};
+		1A2D2C5EEA339AADAC0CA9EF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = armv7;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = L26AP5ZHTH;
+				INFOPLIST_FILE = Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 9.0;
+				ONLY_ACTIVE_ARCH = NO;
+				PRODUCT_BUNDLE_IDENTIFIER = com.matiasvaldivia.ipadfotos;
+				PRODUCT_NAME = iPadFotos;
+				VALID_ARCHS = armv7;
+			};
+			name = Debug;
+		};
+		87F7AF5531D2C4021464A2FC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				SDKROOT = iphoneos;
+			};
+			name = Debug;
+		};
+		CE8E80B177350C70C9761EE9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = armv7;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = L26AP5ZHTH;
+				INFOPLIST_FILE = Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 9.0;
+				ONLY_ACTIVE_ARCH = NO;
+				PRODUCT_BUNDLE_IDENTIFIER = com.matiasvaldivia.ipadfotos;
+				PRODUCT_NAME = iPadFotos;
+				VALID_ARCHS = armv7;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		0E8F725D16DDDC260501C33D /* Build configuration list for PBXNativeTarget "iPadFotos" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1A2D2C5EEA339AADAC0CA9EF /* Debug */,
+				CE8E80B177350C70C9761EE9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		71C545EB13C290660BD966BF /* Build configuration list for PBXProject "iPadFotos" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				87F7AF5531D2C4021464A2FC /* Debug */,
+				131CB525D574A986503F2AB8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 2CEDCEF811337937E49E3408 /* Project object */;
+}

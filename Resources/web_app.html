@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>iPad Fotos — ABM Carrete</title>
+<style>
+:root{--bg:#0b1120;--panel:#111827;--panel2:#1e293b;--line:#1f2937;--text:#e2e8f0;--muted:#94a3b8;--accent:#0ea5e9;--accent2:#0284c7;--danger:#dc2626;--ok:#16a34a;--warn:#d97706}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:20;background:rgba(15,23,42,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand h1{margin:0;font-size:19px;color:#fff}
+.badge{font-size:12px;padding:4px 10px;border-radius:999px;background:#0c4a6e;color:#bae6fd;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.tabs{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid #334155;background:var(--panel2);color:#f1f5f9;padding:8px 13px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn:hover{background:#334155}
+.btn.primary{background:var(--accent2);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#0369a1}
+.btn.danger{background:#7f1d1d;border-color:#b91c1c;color:#fee2e2}
+.btn.danger:hover{background:#991b1b}
+.btn.ok{background:#14532d;border-color:#16a34a;color:#dcfce7}
+.btn.tab.active{background:var(--accent2);border-color:var(--accent);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+main{max-width:1320px;margin:0 auto;padding:18px 20px 60px}
+.banner{display:none;padding:12px 16px;border-radius:11px;margin-bottom:16px;font-size:14px;font-weight:500}
+.banner.show{display:block}
+.banner.info{background:#0c4a6e;border:1px solid #0284c7;color:#e0f2fe}
+.banner.ok{background:#14532d;border:1px solid #16a34a;color:#dcfce7}
+.banner.err{background:#450a0a;border:1px solid #dc2626;color:#fecaca}
+.banner.warn{background:#451a03;border:1px solid #d97706;color:#fef3c7}
+.dropzone{border:2px dashed #334155;border-radius:14px;padding:22px;text-align:center;background:#0f172a;margin-bottom:18px;transition:.15s;cursor:pointer}
+.dropzone.over{border-color:#38bdf8;background:#082f49}
+.dropzone h3{margin:0 0 6px;font-size:16px;color:#fff}
+.dropzone p{margin:0;color:var(--muted);font-size:13px}
+.progress-wrap{margin-top:12px;display:none}
+.progress-wrap.show{display:block}
+.progress-bar{height:8px;background:#1e293b;border-radius:999px;overflow:hidden}
+.progress-fill{height:100%;width:0%;background:#38bdf8;transition:width .15s}
+.progress-txt{font-size:12px;color:#bae6fd;margin-top:6px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px;background:var(--panel);border:1px solid var(--line);padding:12px 14px;border-radius:12px}
+.filters,.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{padding:6px 12px;border-radius:999px;border:1px solid #334155;background:#0f172a;color:#cbd5e1;font-size:13px;cursor:pointer;font-weight:600}
+.pill.active{background:#0284c7;border-color:#38bdf8;color:#fff}
+.sel-box,.search-inp{background:#0f172a;color:#f1f5f9;border:1px solid #334155;border-radius:9px;padding:7px 11px;font-size:13px;outline:none}
+.sel-box:focus,.search-inp:focus{border-color:#38bdf8}
+.search-inp{width:190px}
+.count-lbl{font-size:13px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;position:relative;transition:border-color .15s}
+.card.selected{border-color:#38bdf8;box-shadow:0 0 0 2px rgba(56,189,248,.35)}
+.thumb-box{position:relative;aspect-ratio:1/1;background:#020617;overflow:hidden;cursor:pointer}
+.thumb-box img{width:100%;height:100%;object-fit:cover;display:block}
+.chk{position:absolute;top:8px;left:8px;width:22px;height:22px;accent-color:#0ea5e9;cursor:pointer;z-index:3}
+.tag{position:absolute;bottom:8px;right:8px;background:rgba(2,6,23,.82);color:#fff;font-size:11px;font-weight:700;padding:3px 7px;border-radius:6px}
+.fav-tag{position:absolute;top:8px;right:8px;background:rgba(2,6,23,.78);color:#fbbf24;font-size:14px;border:0;border-radius:999px;width:30px;height:30px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.fav-tag.off{color:#64748b}
+.meta{padding:10px;display:flex;flex-direction:column;gap:6px;flex:1}
+.fname{font-size:12px;font-weight:600;color:#f1f5f9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fdate{font-size:11px;color:var(--muted)}
+.card-btns{display:flex;gap:6px;margin-top:auto}
+.card-btns .btn{flex:1;justify-content:center;padding:6px 8px;font-size:12px}
+.pager{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:22px}
+.table-wrap{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);font-size:14px}
+th{background:#0f172a;color:#94a3b8;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+tr:last-child td{border-bottom:0}
+.modal{position:fixed;inset:0;background:rgba(2,6,23,.92);z-index:50;display:none;flex-direction:column;padding:16px}
+.modal.open{display:flex}
+.modal-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid #1e293b}
+.modal-body{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:14px 0}
+.modal-body img,.modal-body video{max-width:100%;max-height:100%;border-radius:8px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+.empty{text-align:center;padding:50px 20px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>📷 iPad Fotos</h1>
+    <span class="badge" id="ipBadge">Conectado directo al iPad</span>
+    <span class="badge" id="storBadge" style="background:#14532d;color:#bbf7d0">Espacio: ...</span>
+  </div>
+  <div class="tabs">
+    <button class="btn tab active" id="tabPhotos" onclick="switchTab('photos')">Carrete del iPad</button>
+    <button class="btn tab" id="tabDocs" onclick="switchTab('docs')">PDFs y Documentos</button>
+    <a class="btn" href="/logout">Salir</a>
+  </div>
+</header>
+
+<main>
+  <div id="banner" class="banner"></div>
+
+  <!-- CARRETE -->
+  <section id="secPhotos">
+    <div id="photoDrop" class="dropzone" onclick="document.getElementById('photoInput').click()">
+      <h3>⬆️ Subir fotos o videos al Carrete del iPad (Alta)</h3>
+      <p>Arrastrá fotos (JPG, PNG, GIF) o videos (MP4, MOV) acá, o hacé clic para elegir desde Windows. Se guardan directo en el Carrete de Fotos del iPad.</p>
+      <input id="photoInput" type="file" multiple accept="image/*,video/*" class="hidden">
+      <div id="photoProg" class="progress-wrap">
+        <div class="progress-bar"><div id="photoProgFill" class="progress-fill"></div></div>
+        <div id="photoProgTxt" class="progress-txt"></div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="filters">
+        <select id="albumSelect" class="sel-box" onchange="setAlbum(this.value)">
+          <option value="all">📁 Todas las fotos y videos</option>
+        </select>
+        <button class="pill active" data-type="all" onclick="setFilter('all')">Todas</button>
+        <button class="pill" data-type="image" onclick="setFilter('image')">Fotos</button>
+        <button class="pill" data-type="video" onclick="setFilter('video')">Videos</button>
+        <button class="pill" data-type="fav" onclick="setFilter('fav')">★ Favoritas</button>
+        <input id="photoSearch" class="search-inp" type="search" placeholder="Buscar nombre o fecha..." onkeydown="if(event.key==='Enter')applyPhotoSearch()">
+        <button class="btn" onclick="applyPhotoSearch()">🔍</button>
+        <span class="count-lbl" id="photoCount">Cargando...</span>
+      </div>
+      <div class="actions">
+        <button class="btn" onclick="refreshAllPhotos()">🔄 Actualizar</button>
+        <button class="btn" onclick="selectAllPage()">☑️ Sel. página</button>
+        <button class="btn" id="btnClearSel" onclick="clearSelection()" disabled>Limpiar (0)</button>
+        <button class="btn primary" id="btnDlSel" onclick="downloadSelected()" disabled>⬇️ Bajar sel.</button>
+        <button class="btn danger" id="btnDelSel" onclick="deleteSelected()" disabled>🗑️ Borrar sel.</button>
+      </div>
+    </div>
+
+    <div id="photoGrid" class="grid"></div>
+    <div id="photoEmpty" class="empty hidden">No hay elementos en esta vista.</div>
+
+    <div class="pager">
+      <button class="btn" id="btnPrev" onclick="loadPhotos(state.page - 1)">← Anterior</button>
+      <span class="count-lbl" id="pageLbl">Página 1 / 1</span>
+      <button class="btn" id="btnNext" onclick="loadPhotos(state.page + 1)">Siguiente →</button>
+    </div>
+  </section>
+
+  <!-- PDFs / DOCUMENTOS -->
+  <section id="secDocs" class="hidden">
+    <div id="docDrop" class="dropzone" onclick="document.getElementById('docInput').click()">
+      <h3>📄 Subir PDFs o archivos al iPad</h3>
+      <p>Arrastrá PDFs o documentos desde Windows. Quedan guardados dentro del iPad y también podés abrirlos desde la app en el iPad.</p>
+      <input id="docInput" type="file" multiple class="hidden">
+      <div id="docProg" class="progress-wrap">
+        <div class="progress-bar"><div id="docProgFill" class="progress-fill"></div></div>
+        <div id="docProgTxt" class="progress-txt"></div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="filters">
+        <input id="docSearch" class="search-inp" type="search" placeholder="Buscar PDF o archivo..." onkeydown="if(event.key==='Enter')loadDocs()">
+        <button class="btn" onclick="loadDocs()">🔍</button>
+        <span class="count-lbl" id="docCount">Cargando documentos...</span>
+      </div>
+      <button class="btn" onclick="refreshAllDocs()">🔄 Actualizar</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Archivo</th><th>Tamaño</th><th>Modificado</th><th>Acciones</th></tr></thead>
+        <tbody id="docBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<!-- LIGHTBOX -->
+<div id="modal" class="modal">
+  <div class="modal-top">
+    <div>
+      <strong id="mTitle" style="color:#fff"></strong>
+      <span id="mMeta" style="color:#94a3b8;font-size:13px;margin-left:10px"></span>
+    </div>
+    <div class="actions">
+      <button class="btn" onclick="modalStep(-1)">←</button>
+      <button class="btn" onclick="modalStep(1)">→</button>
+      <button class="btn" id="mFavBtn" onclick="toggleFavoriteCurrent()">★ Favorita</button>
+      <button class="btn" id="mRotBtn" onclick="rotateCurrent(90)">↻ Rotar 90°</button>
+      <button class="btn" id="mRepBtn" onclick="document.getElementById('replaceInput').click()">✏️ Reemplazar</button>
+      <input id="replaceInput" type="file" accept="image/*" class="hidden">
+      <a class="btn primary" id="mDlBtn" href="#" download>⬇️ Descargar</a>
+      <button class="btn danger" onclick="deleteCurrent()">🗑️ Borrar</button>
+      <button class="btn" onclick="closeModal()">✕ Cerrar</button>
+    </div>
+  </div>
+  <div class="modal-body" id="mBody"></div>
+</div>
+
+<script>
+const state = {
+  tab: 'photos',
+  type: 'all',
+  album: 'all',
+  q: '',
+  page: 1,
+  limit: 24,
+  total: 0,
+  totalPages: 1,
+  items: [],
+  selected: new Map(),
+  modalIdx: -1
+};
+
+document.getElementById('ipBadge').textContent = 'iPad: ' + window.location.host;
+
+function escHtml(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function fmtGB(b) {
+  return (Number(b || 0) / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
+}
+
+function fmtSize(n) {
+  n = Number(n || 0);
+  if (n < 1024) return n + ' B';
+  if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+  if (n < 1073741824) return (n / 1048576).toFixed(2) + ' MB';
+  return (n / 1073741824).toFixed(2) + ' GB';
+}
+
+function fmtDur(sec) {
+  sec = Math.max(0, Math.round(Number(sec || 0)));
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return m + ':' + (s < 10 ? '0' : '') + s;
+}
+
+function showBanner(msg, kind='info', autoHideMs=0) {
+  const b = document.getElementById('banner');
+  b.className = 'banner show ' + kind;
+  b.textContent = msg;
+  if (autoHideMs > 0) {
+    clearTimeout(b._t);
+    b._t = setTimeout(() => { b.className = 'banner'; }, autoHideMs);
+  }
+}
+
+function hideBanner() {
+  document.getElementById('banner').className = 'banner';
+}
+
+async function apiJson(url, opts) {
+  const res = await fetch(url, opts);
+  if (res.status === 401) {
+    window.location.href = '/login';
+    throw new Error('Sesión expirada. Redirigiendo a inicio de sesión...');
+  }
+  let data = {};
+  try {
+    data = await res.json();
+  } catch (_) {
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+  }
+  if (!res.ok || data.error) throw new Error(data.error || ('HTTP ' + res.status));
+  return data;
+}
+
+function uploadWithProgress(url, fileOrBlob, contentType, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', url, true);
+    if (contentType) xhr.setRequestHeader('Content-Type', contentType);
+    xhr.upload.onprogress = e => {
+      if (e.lengthComputable && onProgress) {
+        onProgress(e.loaded / e.total);
+      }
+    };
+    xhr.onload = () => {
+      if (xhr.status === 401) {
+        window.location.href = '/login';
+        reject(new Error('Sesión expirada'));
+        return;
+      }
+      let data = {};
+      try { data = JSON.parse(xhr.responseText || '{}'); } catch (_) {}
+      if (xhr.status >= 200 && xhr.status < 300 && !data.error) {
+        resolve(data);
+      } else {
+        reject(new Error(data.error || ('HTTP ' + xhr.status)));
+      }
+    };
+    xhr.onerror = () => reject(new Error('Error de red al subir al iPad'));
+    xhr.ontimeout = () => reject(new Error('Tiempo agotado subiendo archivo'));
+    xhr.send(fileOrBlob);
+  });
+}
+
+async function loadStatusAndAlbums() {
+  try {
+    const st = await apiJson('/api/status');
+    if (st.totalBytes) {
+      document.getElementById('storBadge').textContent = `Libre: ${fmtGB(st.freeBytes)} / ${fmtGB(st.totalBytes)}`;
+    }
+    const al = await apiJson('/api/albums');
+    const sel = document.getElementById('albumSelect');
+    const prev = state.album;
+    sel.textContent = '';
+    (al.albums || []).forEach(a => {
+      const opt = document.createElement('option');
+      const icon = a.kind === 'all' ? '📁' : (a.kind === 'user' ? '🗂️' : '⭐');
+      opt.value = String(a.id || '');
+      opt.textContent = `${icon} ${String(a.title || 'Álbum')} (${Number(a.count || 0)})`;
+      sel.appendChild(opt);
+    });
+    if ([...sel.options].some(o => o.value === prev)) {
+      sel.value = prev;
+    } else {
+      state.album = 'all';
+      if (sel.options.length > 0) sel.value = sel.options[0].value;
+    }
+  } catch (e) {
+    if (e && e.message && !e.message.includes('Sesión expirada')) {
+      showBanner('No se pudo actualizar estado del iPad: ' + e.message, 'warn', 4000);
+    }
+  }
+}
+
+function setAlbum(albumId) {
+  state.album = albumId || 'all';
+  loadPhotos(1);
+}
+
+function applyPhotoSearch() {
+  state.q = document.getElementById('photoSearch').value.trim();
+  loadPhotos(1);
+}
+
+function switchTab(t) {
+  state.tab = t;
+  document.getElementById('secPhotos').classList.toggle('hidden', t !== 'photos');
+  document.getElementById('secDocs').classList.toggle('hidden', t !== 'docs');
+  document.getElementById('tabPhotos').classList.toggle('active', t === 'photos');
+  document.getElementById('tabDocs').classList.toggle('active', t === 'docs');
+  if (t === 'photos') loadPhotos(state.page);
+  else loadDocs();
+}
+
+function setFilter(type) {
+  state.type = type;
+  document.querySelectorAll('.pill').forEach(p => p.classList.toggle('active', p.dataset.type === type));
+  loadPhotos(1);
+}
+
+function refreshAllPhotos() {
+  loadStatusAndAlbums();
+  loadPhotos(state.page);
+}
+
+function refreshAllDocs() {
+  loadStatusAndAlbums();
+  loadDocs();
+}
+
+function updateSelectionUI() {
+  const n = state.selected.size;
+  document.getElementById('btnClearSel').textContent = 'Limpiar (' + n + ')';
+  document.getElementById('btnClearSel').disabled = n === 0;
+  document.getElementById('btnDlSel').disabled = n === 0;
+  document.getElementById('btnDelSel').disabled = n === 0;
+}
+
+function toggleSelect(item, checked) {
+  if (checked) state.selected.set(item.id, item);
+  else state.selected.delete(item.id);
+  const cards = document.querySelectorAll('#photoGrid .card');
+  for (const card of cards) {
+    if (card.dataset.id === item.id) {
+      card.classList.toggle('selected', checked);
+      break;
+    }
+  }
+  updateSelectionUI();
+}
+
+function selectAllPage() {
+  state.items.forEach(it => state.selected.set(it.id, it));
+  renderPhotos();
+  updateSelectionUI();
+}
+
+function clearSelection() {
+  state.selected.clear();
+  renderPhotos();
+  updateSelectionUI();
+}
+
+async function loadPhotos(page=1) {
+  if (page < 1) page = 1;
+  try {
+    const qs = new URLSearchParams({
+      page: String(page),
+      limit: String(state.limit),
+      type: state.type,
+      album: state.album,
+      q: state.q
+    });
+    const data = await apiJson('/api/photos?' + qs.toString());
+    if (data.authStatus && data.authStatus !== 'authorized') {
+      showBanner('Falta autorizar acceso a Fotos en la pantalla del iPad. Tocá "Permitir" en el iPad y luego Actualizar.', 'warn');
+    }
+    state.page = data.page;
+    state.total = data.total;
+    state.totalPages = Math.max(1, data.totalPages);
+    state.items = data.items || [];
+    document.getElementById('photoCount').textContent = `${data.total} elementos en el Carrete`;
+    document.getElementById('pageLbl').textContent = `Página ${state.page} / ${state.totalPages}`;
+    document.getElementById('btnPrev').disabled = state.page <= 1;
+    document.getElementById('btnNext').disabled = state.page >= state.totalPages;
+    renderPhotos();
+  } catch (e) {
+    showBanner('Error cargando fotos del iPad: ' + e.message, 'err');
+  }
+}
+
+function renderPhotos() {
+  const grid = document.getElementById('photoGrid');
+  const empty = document.getElementById('photoEmpty');
+  grid.textContent = '';
+  if (!state.items.length) {
+    empty.classList.remove('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+
+  state.items.forEach((it, idx) => {
+    const isSel = state.selected.has(it.id);
+    const enc = encodeURIComponent(it.id);
+
+    const card = document.createElement('div');
+    card.className = 'card' + (isSel ? ' selected' : '');
+    card.dataset.id = it.id;
+
+    const thumbBox = document.createElement('div');
+    thumbBox.className = 'thumb-box';
+    thumbBox.addEventListener('click', () => openModal(idx));
+
+    const chk = document.createElement('input');
+    chk.type = 'checkbox';
+    chk.className = 'chk';
+    chk.checked = isSel;
+    chk.addEventListener('click', e => e.stopPropagation());
+    chk.addEventListener('change', e => toggleSelect(it, e.target.checked));
+    thumbBox.appendChild(chk);
+
+    const favBtn = document.createElement('button');
+    favBtn.className = 'fav-tag' + (it.favorite ? '' : ' off');
+    favBtn.title = 'Favorita';
+    favBtn.textContent = '★';
+    favBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      toggleFav(it.id, !it.favorite);
+    });
+    thumbBox.appendChild(favBtn);
+
+    const img = document.createElement('img');
+    img.loading = 'lazy';
+    img.src = `/api/thumb?id=${enc}`;
+    img.alt = '';
+    thumbBox.appendChild(img);
+
+    const tag = document.createElement('span');
+    tag.className = 'tag';
+    tag.textContent = it.type === 'video'
+      ? `▶ ${fmtDur(it.duration)}`
+      : `${Number(it.width || 0)}×${Number(it.height || 0)}`;
+    thumbBox.appendChild(tag);
+
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+
+    const fname = document.createElement('div');
+    fname.className = 'fname';
+    fname.title = String(it.filename || '');
+    fname.textContent = String(it.filename || '');
+    meta.appendChild(fname);
+
+    const fdate = document.createElement('div');
+    fdate.className = 'fdate';
+    fdate.textContent = String(it.date || '').replace('T', ' ').slice(0, 16);
+    meta.appendChild(fdate);
+
+    const btns = document.createElement('div');
+    btns.className = 'card-btns';
+
+    const dlLink = document.createElement('a');
+    dlLink.className = 'btn primary';
+    dlLink.href = `/api/file?id=${enc}&download=1`;
+    dlLink.textContent = '⬇️ Bajar';
+    btns.appendChild(dlLink);
+
+    const delBtn = document.createElement('button');
+    delBtn.className = 'btn danger';
+    delBtn.textContent = '🗑️';
+    delBtn.addEventListener('click', () => deleteIds([it.id]));
+    btns.appendChild(delBtn);
+
+    meta.appendChild(btns);
+    card.appendChild(thumbBox);
+    card.appendChild(meta);
+    grid.appendChild(card);
+  });
+}
+
+async function toggleFav(id, fav) {
+  try {
+    await apiJson('/api/photos/favorite', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({id, favorite: fav})
+    });
+    const it = state.items.find(x => x.id === id);
+    if (it) it.favorite = fav;
+    renderPhotos();
+    if (state.modalIdx >= 0 && state.items[state.modalIdx]?.id === id) updateModalUI();
+    showBanner(fav ? 'Marcada como favorita en el iPad.' : 'Quitada de favoritas.', 'ok', 2500);
+    loadStatusAndAlbums();
+    if (state.type === 'fav') loadPhotos(state.page);
+  } catch (e) {
+    showBanner('No se pudo cambiar favorita: ' + e.message, 'err');
+  }
+}
+
+async function deleteIds(ids) {
+  if (!ids.length) return;
+  if (!confirm(`¿Borrar ${ids.length} elemento(s) del Carrete del iPad?\n\nNota: iOS pedirá confirmar tocando "Eliminar" en la pantalla del iPad.`)) return;
+  showBanner(`Esperando confirmación en la pantalla del iPad para borrar ${ids.length} elemento(s)...`, 'warn');
+  try {
+    const res = await apiJson('/api/photos/delete', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ids})
+    });
+    ids.forEach(id => state.selected.delete(id));
+    updateSelectionUI();
+    closeModal();
+    showBanner(`Se borraron ${res.deleted || ids.length} elemento(s) del Carrete del iPad.`, 'ok', 4000);
+    loadStatusAndAlbums();
+    loadPhotos(state.page);
+  } catch (e) {
+    showBanner('Borrado cancelado o error: ' + e.message, 'err');
+  }
+}
+
+function deleteSelected() {
+  deleteIds(Array.from(state.selected.keys()));
+}
+
+function downloadSelected() {
+  const items = Array.from(state.selected.values());
+  items.forEach((it, i) => {
+    setTimeout(() => {
+      const a = document.createElement('a');
+      a.href = '/api/file?id=' + encodeURIComponent(it.id) + '&download=1';
+      a.download = it.filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }, i * 350);
+  });
+}
+
+async function uploadPhotoFiles(files) {
+  if (!files || !files.length) return;
+  const wrap = document.getElementById('photoProg');
+  const fill = document.getElementById('photoProgFill');
+  const txt = document.getElementById('photoProgTxt');
+  wrap.classList.add('show');
+  let ok = 0, fail = 0;
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i];
+    txt.textContent = `Subiendo al Carrete (${i+1}/${files.length}): ${f.name}...`;
+    fill.style.width = Math.round((i / files.length) * 100) + '%';
+    try {
+      await uploadWithProgress(
+        '/api/photos/upload?name=' + encodeURIComponent(f.name),
+        f,
+        f.type || 'application/octet-stream',
+        frac => {
+          const pct = Math.round(((i + frac) / files.length) * 100);
+          fill.style.width = pct + '%';
+        }
+      );
+      ok++;
+    } catch (e) {
+      fail++;
+      if (e.message === 'Sesión expirada') return;
+      showBanner(`Error subiendo ${f.name}: ${e.message}`, 'err');
+    }
+  }
+  fill.style.width = '100%';
+  txt.textContent = `Listo: ${ok} subida(s) al Carrete` + (fail ? `, ${fail} con error` : '');
+  setTimeout(() => wrap.classList.remove('show'), 2500);
+  if (ok) {
+    showBanner(`Se guardaron ${ok} archivo(s) directamente en el Carrete de Fotos del iPad.` + (fail ? ` (${fail} fallaron)` : ''), fail ? 'warn' : 'ok', 4000);
+    loadStatusAndAlbums();
+    loadPhotos(1);
+  }
+}
+
+// Lightbox
+function openModal(idx) {
+  state.modalIdx = idx;
+  document.getElementById('modal').classList.add('open');
+  updateModalUI();
+}
+function closeModal() {
+  state.modalIdx = -1;
+  document.getElementById('modal').classList.remove('open');
+  document.getElementById('mBody').textContent = '';
+}
+function modalStep(delta) {
+  const n = state.modalIdx + delta;
+  if (n >= 0 && n < state.items.length) { state.modalIdx = n; updateModalUI(); }
+}
+function updateModalUI() {
+  const it = state.items[state.modalIdx];
+  if (!it) return;
+  const enc = encodeURIComponent(it.id);
+  document.getElementById('mTitle').textContent = String(it.filename || '');
+  document.getElementById('mMeta').textContent = `${Number(it.width || 0)}×${Number(it.height || 0)} · ${String(it.date || '').replace('T',' ').slice(0,16)}`;
+  document.getElementById('mFavBtn').textContent = it.favorite ? '★ Quitar fav' : '☆ Favorita';
+  document.getElementById('mRotBtn').classList.toggle('hidden', it.type !== 'image');
+  document.getElementById('mRepBtn').classList.toggle('hidden', it.type !== 'image');
+  document.getElementById('mDlBtn').href = `/api/file?id=${enc}&download=1`;
+  document.getElementById('mDlBtn').download = String(it.filename || '');
+
+  const body = document.getElementById('mBody');
+  body.textContent = '';
+  if (it.type === 'video') {
+    const vid = document.createElement('video');
+    vid.controls = true;
+    vid.autoplay = true;
+    vid.src = `/api/file?id=${enc}`;
+    body.appendChild(vid);
+  } else {
+    const img = document.createElement('img');
+    img.id = 'mImg';
+    img.src = `/api/file?id=${enc}`;
+    img.alt = '';
+    body.appendChild(img);
+  }
+}
+function toggleFavoriteCurrent() {
+  const it = state.items[state.modalIdx];
+  if (it) toggleFav(it.id, !it.favorite);
+}
+function deleteCurrent() {
+  const it = state.items[state.modalIdx];
+  if (it) deleteIds([it.id]);
+}
+async function rotateCurrent(deg) {
+  const it = state.items[state.modalIdx];
+  if (!it || it.type !== 'image') return;
+  const img = document.getElementById('mImg');
+  if (!img || !img.naturalWidth) return;
+  try {
+    showBanner('Rotando y guardando en el Carrete del iPad...', 'info');
+    const c = document.createElement('canvas');
+    c.width = img.naturalHeight;
+    c.height = img.naturalWidth;
+    const ctx = c.getContext('2d');
+    ctx.translate(c.width / 2, c.height / 2);
+    ctx.rotate(deg * Math.PI / 180);
+    ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92));
+    if (!blob) throw new Error('No se pudo codificar la imagen rotada');
+    await uploadWithProgress('/api/photos/upload?name=' + encodeURIComponent('ROT_' + it.filename), blob, 'image/jpeg');
+    showBanner('Copia rotada guardada en el Carrete del iPad.', 'ok', 4000);
+    closeModal();
+    loadStatusAndAlbums();
+    loadPhotos(1);
+  } catch (e) {
+    if (e.message !== 'Sesión expirada') {
+      showBanner('Error al rotar: ' + e.message, 'err');
+    }
+  }
+}
+
+document.getElementById('replaceInput').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  const it = state.items[state.modalIdx];
+  if (!f || !it) return;
+  try {
+    showBanner('Subiendo foto reemplazo al Carrete...', 'info');
+    await uploadWithProgress('/api/photos/upload?name=' + encodeURIComponent(f.name), f, f.type || 'image/jpeg');
+    if (confirm('Foto nueva subida al Carrete. ¿Querés borrar ahora la foto anterior? (Pedirá confirmación en la pantalla del iPad)')) {
+      await deleteIds([it.id]);
+    } else {
+      closeModal();
+      loadStatusAndAlbums();
+      loadPhotos(1);
+    }
+  } catch (err) {
+    if (err.message !== 'Sesión expirada') {
+      showBanner('Error reemplazando: ' + err.message, 'err');
+    }
+  }
+});
+
+// DOCS
+async function loadDocs() {
+  try {
+    const q = (document.getElementById('docSearch')?.value || '').trim();
+    const data = await apiJson('/api/docs' + (q ? '?q=' + encodeURIComponent(q) : ''));
+    const list = data.items || [];
+    document.getElementById('docCount').textContent = `${list.length} archivo(s) en el iPad`;
+    const tb = document.getElementById('docBody');
+    tb.textContent = '';
+    if (!list.length) {
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = 4;
+      td.style.cssText = 'text-align:center;color:#94a3b8;padding:30px';
+      td.textContent = 'Todavía no hay PDFs ni documentos guardados en la app del iPad.';
+      tr.appendChild(td);
+      tb.appendChild(tr);
+      return;
+    }
+
+    list.forEach(d => {
+      const name = String(d.name || '');
+      const enc = encodeURIComponent(name);
+
+      const tr = document.createElement('tr');
+
+      const tdName = document.createElement('td');
+      const strong = document.createElement('strong');
+      strong.textContent = name;
+      tdName.appendChild(strong);
+      tr.appendChild(tdName);
+
+      const tdSize = document.createElement('td');
+      tdSize.textContent = fmtSize(d.size);
+      tr.appendChild(tdSize);
+
+      const tdDate = document.createElement('td');
+      tdDate.textContent = String(d.mtime || '').replace('T', ' ').slice(0, 16);
+      tr.appendChild(tdDate);
+
+      const tdAct = document.createElement('td');
+      const actDiv = document.createElement('div');
+      actDiv.className = 'actions';
+
+      const viewA = document.createElement('a');
+      viewA.className = 'btn';
+      viewA.target = '_blank';
+      viewA.rel = 'noopener noreferrer';
+      viewA.href = `/api/docs/file?name=${enc}`;
+      viewA.textContent = '👁️ Ver';
+      actDiv.appendChild(viewA);
+
+      const dlA = document.createElement('a');
+      dlA.className = 'btn primary';
+      dlA.href = `/api/docs/file?name=${enc}&download=1`;
+      dlA.textContent = '⬇️ Bajar';
+      actDiv.appendChild(dlA);
+
+      const renBtn = document.createElement('button');
+      renBtn.className = 'btn';
+      renBtn.textContent = '✏️ Renombrar';
+      renBtn.addEventListener('click', () => renameDoc(name));
+      actDiv.appendChild(renBtn);
+
+      const delBtn = document.createElement('button');
+      delBtn.className = 'btn danger';
+      delBtn.textContent = '🗑️ Borrar';
+      delBtn.addEventListener('click', () => deleteDoc(name));
+      actDiv.appendChild(delBtn);
+
+      tdAct.appendChild(actDiv);
+      tr.appendChild(tdAct);
+      tb.appendChild(tr);
+    });
+  } catch (e) {
+    showBanner('Error cargando documentos: ' + e.message, 'err');
+  }
+}
+
+async function uploadDocFiles(files) {
+  if (!files || !files.length) return;
+  const wrap = document.getElementById('docProg');
+  const fill = document.getElementById('docProgFill');
+  const txt = document.getElementById('docProgTxt');
+  wrap.classList.add('show');
+  let ok = 0, fail = 0;
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i];
+    txt.textContent = `Subiendo (${i+1}/${files.length}): ${f.name}...`;
+    fill.style.width = Math.round((i / files.length) * 100) + '%';
+    try {
+      await uploadWithProgress(
+        '/api/docs/upload?name=' + encodeURIComponent(f.name),
+        f,
+        f.type || 'application/octet-stream',
+        frac => {
+          const pct = Math.round(((i + frac) / files.length) * 100);
+          fill.style.width = pct + '%';
+        }
+      );
+      ok++;
+    } catch (e) {
+      fail++;
+      if (e.message === 'Sesión expirada') return;
+      showBanner(`Error subiendo ${f.name}: ${e.message}`, 'err');
+    }
+  }
+  fill.style.width = '100%';
+  txt.textContent = `Listo: ${ok} subida(s)` + (fail ? `, ${fail} con error` : '');
+  setTimeout(() => wrap.classList.remove('show'), 2500);
+  if (ok) {
+    showBanner(`Se subieron ${ok} archivo(s) al almacenamiento del iPad.` + (fail ? ` (${fail} fallaron)` : ''), fail ? 'warn' : 'ok', 3500);
+    loadStatusAndAlbums();
+    loadDocs();
+  }
+}
+
+async function renameDoc(oldName) {
+  const newName = prompt('Nuevo nombre del archivo:', oldName);
+  if (!newName || newName === oldName) return;
+  try {
+    await apiJson('/api/docs/rename', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({oldName, newName})
+    });
+    showBanner('Archivo renombrado.', 'ok', 2500);
+    loadDocs();
+  } catch (e) {
+    showBanner('Error renombrando: ' + e.message, 'err');
+  }
+}
+
+async function deleteDoc(name) {
+  if (!confirm(`¿Borrar "${name}" del iPad?`)) return;
+  try {
+    await apiJson('/api/docs/delete', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({name})
+    });
+    showBanner('Archivo borrado del iPad.', 'ok', 2500);
+    loadStatusAndAlbums();
+    loadDocs();
+  } catch (e) {
+    showBanner('Error borrando: ' + e.message, 'err');
+  }
+}
+
+function wireDrop(dropId, inputId, cb) {
+  const dz = document.getElementById(dropId);
+  const inp = document.getElementById(inputId);
+  inp.addEventListener('change', e => { cb(e.target.files); e.target.value = ''; });
+  ['dragenter','dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('over'); }));
+  ['dragleave','drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('over'); }));
+  dz.addEventListener('drop', e => cb(e.dataTransfer.files));
+}
+
+wireDrop('photoDrop', 'photoInput', uploadPhotoFiles);
+wireDrop('docDrop', 'docInput', uploadDocFiles);
+document.addEventListener('keydown', e => {
+  if (state.modalIdx < 0) return;
+  if (e.key === 'Escape') closeModal();
+  if (e.key === 'ArrowLeft') modalStep(-1);
+  if (e.key === 'ArrowRight') modalStep(1);
+});
+
+loadStatusAndAlbums();
+loadPhotos(1);
+</script>
+</body>
+</html>

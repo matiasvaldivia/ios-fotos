@@ -1,0 +1,15 @@
+# Build artifacts & Xcode user data
+build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xcworkspace/xcuserdata/
+.DS_Store
+
+# Signing & local device images
+ddi/
+entitlements.plist
+*.mobileprovision
+*.ipa
+*.dSYM.zip
+*.dSYM

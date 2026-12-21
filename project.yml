@@ -1,0 +1,22 @@
+name: iPadFotos
+options:
+  bundleIdPrefix: com.matiasvaldivia
+targets:
+  iPadFotos:
+    type: application
+    platform: iOS
+    deploymentTarget: "9.0"
+    sources:
+      - path: Sources
+    info:
+      path: Info.plist
+    settings:
+      base:
+        PRODUCT_NAME: iPadFotos
+        PRODUCT_BUNDLE_IDENTIFIER: com.matiasvaldivia.ipadfotos
+        DEVELOPMENT_TEAM: L26AP5ZHTH
+        CODE_SIGN_STYLE: Automatic
+        IPHONEOS_DEPLOYMENT_TARGET: "9.0"
+        ARCHS: armv7
+        VALID_ARCHS: armv7
+        ONLY_ACTIVE_ARCH: NO
